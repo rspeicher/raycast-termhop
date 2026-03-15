@@ -519,7 +519,8 @@ focus trick, path escaping, and delays between keystrokes."
 - [ ] **Step 1: Implement the full command component**
 
 The command uses a terminal registry to look up the emulator by preference value,
-and shows Toast warnings for any root directories that couldn't be read.
+shows Toast warnings for any root directories that couldn't be read, and renders
+two `List.Section` groups: root directories at the top, subfolders below.
 
 ```tsx
 // src/open-folder.tsx
@@ -580,9 +581,9 @@ export default function Command() {
     }
   }, [JSON.stringify(skippedRoots)]);
 
-  async function openFolder(folder: FolderEntry) {
+  async function openPath(directoryPath: string) {
     try {
-      await terminal.openDirectory(folder.fullPath, openMode);
+      await terminal.openDirectory(directoryPath, openMode);
     } catch (error) {
       await showToast({
         style: Toast.Style.Failure,
@@ -610,19 +611,35 @@ export default function Command() {
 
   return (
     <List searchBarPlaceholder="Search folders...">
-      {folders.map((folder) => (
-        <List.Item
-          key={folder.fullPath}
-          title={folder.name}
-          subtitle={folder.rootPath}
-          icon={Icon.Folder}
-          actions={
-            <ActionPanel>
-              <Action title="Open in Terminal" onAction={() => openFolder(folder)} />
-            </ActionPanel>
-          }
-        />
-      ))}
+      <List.Section title="Root Directories">
+        {roots.map((root) => (
+          <List.Item
+            key={`root-${root}`}
+            title={root.replace(/^\/Users\/[^/]+/, "~")}
+            icon={Icon.HardDrive}
+            actions={
+              <ActionPanel>
+                <Action title="Open in Terminal" onAction={() => openPath(root)} />
+              </ActionPanel>
+            }
+          />
+        ))}
+      </List.Section>
+      <List.Section title="Folders">
+        {folders.map((folder) => (
+          <List.Item
+            key={folder.fullPath}
+            title={folder.name}
+            subtitle={folder.rootPath}
+            icon={Icon.Folder}
+            actions={
+              <ActionPanel>
+                <Action title="Open in Terminal" onAction={() => openPath(folder.fullPath)} />
+              </ActionPanel>
+            }
+          />
+        ))}
+      </List.Section>
     </List>
   );
 }

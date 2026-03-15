@@ -47,9 +47,14 @@ are expected and handled by the presentation layer (subtitle shows the root).
 
 ### 2. List Presentation (`src/open-folder.tsx`)
 
-A React component using Raycast's `List`:
+A React component using Raycast's `List` with two `List.Section` groups:
 
-- Each discovered folder is a `List.Item`
+- **"Root Directories" section** — the configured root directories themselves
+  as selectable items at the top of the list
+  - **title**: Root path (e.g., `~/Code`)
+  - **icon**: `Icon.Folder`
+  - **action**: On Enter, opens the root directory in the terminal
+- **"Folders" section** — all discovered subfolders
   - **title**: Folder name (e.g., `ghostty`)
   - **subtitle**: Root path it came from (e.g., `~/.config`)
   - **icon**: `Icon.Folder`
