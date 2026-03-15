@@ -1,15 +1,15 @@
 import { runAppleScript } from "run-applescript";
 import { TerminalEmulator, OpenMode } from "./types";
 
-function escapeForAppleScript(str: string): string {
-  return str.replace(/(["\\$`])/g, "\\$1");
+function shellQuote(str: string): string {
+  return "'" + str.replace(/'/g, "'\"'\"'") + "'";
 }
 
 export const ghostty: TerminalEmulator = {
   supportedModes: ["new-tab", "new-window"],
 
   async openDirectory(directoryPath: string, mode: OpenMode): Promise<void> {
-    const escapedPath = escapeForAppleScript(directoryPath);
+    const quotedPath = shellQuote(directoryPath);
     const keystroke = mode === "new-tab" ? "t" : "n";
 
     const isRunning = await runAppleScript(
@@ -26,7 +26,7 @@ export const ghostty: TerminalEmulator = {
           tell process "Ghostty"
             keystroke "${keystroke}" using {command down}
             delay 0.2
-            keystroke "cd ${escapedPath}" & return
+            keystroke "cd ${quotedPath}" & return
             delay 0.3
             keystroke "clear" & return
           end tell
@@ -38,7 +38,7 @@ export const ghostty: TerminalEmulator = {
         delay 1.0
         tell application "System Events"
           tell process "Ghostty"
-            keystroke "cd ${escapedPath}" & return
+            keystroke "cd ${quotedPath}" & return
             delay 0.3
             keystroke "clear" & return
           end tell

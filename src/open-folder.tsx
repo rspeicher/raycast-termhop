@@ -60,13 +60,15 @@ export default function Command() {
   );
 
   useEffect(() => {
-    for (const root of skippedRoots) {
-      showToast({
-        style: Toast.Style.Failure,
-        title: "Root directory not found",
-        message: root,
-      });
-    }
+    if (skippedRoots.length === 0) return;
+    showToast({
+      style: Toast.Style.Failure,
+      title:
+        skippedRoots.length === 1
+          ? "Root directory not found"
+          : `${skippedRoots.length} root directories not found`,
+      message: skippedRoots.map(tildePath).join(", "),
+    });
   }, [skippedRoots]);
 
   const openPath = useCallback(
