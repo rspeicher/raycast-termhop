@@ -28,12 +28,12 @@ type ExtensionPreferences = {
 declare type Preferences = ExtensionPreferences
 
 declare namespace Preferences {
-  /** Preferences accessible in the `open-folder` command */
-  export type OpenFolder = ExtensionPreferences & {}
+  /** Preferences accessible in the `hop` command */
+  export type Hop = ExtensionPreferences & {}
 }
 
 declare namespace Arguments {
-  /** Arguments passed to the `open-folder` command */
-  export type OpenFolder = {}
+  /** Arguments passed to the `hop` command */
+  export type Hop = {}
 }
 

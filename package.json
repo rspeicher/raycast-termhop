@@ -10,7 +10,7 @@
   "platforms": ["macOS"],
   "commands": [
     {
-      "name": "open-folder",
+      "name": "hop",
       "title": "Hop",
       "description": "Hop to a project folder in your terminal",
       "mode": "view"
