@@ -13,7 +13,7 @@ export const ghostty: TerminalEmulator = {
     const keystroke = mode === "new-tab" ? "t" : "n";
 
     const isRunning = await runAppleScript(
-      'tell application "System Events" to (name of processes) contains "Ghostty"'
+      'tell application "System Events" to (name of processes) contains "Ghostty"',
     );
 
     if (isRunning === "true") {

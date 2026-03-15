@@ -100,7 +100,10 @@ export default function Command() {
           description="Add at least one root directory in extension preferences."
           actions={
             <ActionPanel>
-              <Action title="Open Preferences" onAction={openExtensionPreferences} />
+              <Action
+                title="Open Preferences"
+                onAction={openExtensionPreferences}
+              />
             </ActionPanel>
           }
         />
@@ -118,7 +121,10 @@ export default function Command() {
             icon={Icon.HardDrive}
             actions={
               <ActionPanel>
-                <Action title="Open in Terminal" onAction={() => openPath(root)} />
+                <Action
+                  title="Open in Terminal"
+                  onAction={() => openPath(root)}
+                />
               </ActionPanel>
             }
           />
@@ -133,7 +139,10 @@ export default function Command() {
             icon={Icon.Folder}
             actions={
               <ActionPanel>
-                <Action title="Open in Terminal" onAction={() => openPath(folder.fullPath)} />
+                <Action
+                  title="Open in Terminal"
+                  onAction={() => openPath(folder.fullPath)}
+                />
               </ActionPanel>
             }
           />
