@@ -8,14 +8,18 @@ import {
   getPreferenceValues,
   openExtensionPreferences,
 } from "@raycast/api";
-import { useEffect, useMemo } from "react";
-import { discoverFolders, FolderEntry } from "./folders";
+import { useCallback, useEffect, useMemo } from "react";
+import { discoverFolders } from "./folders";
 import { ghostty } from "./terminals/ghostty";
 import { OpenMode, TerminalEmulator } from "./terminals/types";
 
 const terminals: Record<string, TerminalEmulator> = {
   ghostty,
 };
+
+function tildePath(p: string): string {
+  return p.replace(/^\/Users\/[^/]+/, "~");
+}
 
 interface Preferences {
   rootDirectory1: string;
@@ -32,17 +36,27 @@ export default function Command() {
   const openMode = preferences.openMode;
   const terminal = terminals[preferences.terminalApp];
 
-  const roots = [
-    preferences.rootDirectory1,
-    preferences.rootDirectory2,
-    preferences.rootDirectory3,
-    preferences.rootDirectory4,
-    preferences.rootDirectory5,
-  ].filter((r): r is string => !!r);
+  const roots = useMemo(
+    () =>
+      [
+        preferences.rootDirectory1,
+        preferences.rootDirectory2,
+        preferences.rootDirectory3,
+        preferences.rootDirectory4,
+        preferences.rootDirectory5,
+      ].filter((r): r is string => !!r),
+    [
+      preferences.rootDirectory1,
+      preferences.rootDirectory2,
+      preferences.rootDirectory3,
+      preferences.rootDirectory4,
+      preferences.rootDirectory5,
+    ],
+  );
 
   const { folders, skippedRoots } = useMemo(
     () => discoverFolders(roots),
-    [JSON.stringify(roots)],
+    [roots],
   );
 
   useEffect(() => {
@@ -53,19 +67,30 @@ export default function Command() {
         message: root,
       });
     }
-  }, [JSON.stringify(skippedRoots)]);
+  }, [skippedRoots]);
 
-  async function openPath(directoryPath: string) {
-    try {
-      await terminal.openDirectory(directoryPath, openMode);
-    } catch (error) {
-      await showToast({
-        style: Toast.Style.Failure,
-        title: "Failed to open folder",
-        message: error instanceof Error ? error.message : "Unknown error",
-      });
-    }
-  }
+  const openPath = useCallback(
+    async (directoryPath: string) => {
+      if (!terminal) {
+        await showToast({
+          style: Toast.Style.Failure,
+          title: "Unsupported terminal",
+          message: `"${preferences.terminalApp}" is not a recognized terminal application.`,
+        });
+        return;
+      }
+      try {
+        await terminal.openDirectory(directoryPath, openMode);
+      } catch (error) {
+        await showToast({
+          style: Toast.Style.Failure,
+          title: "Failed to open folder",
+          message: error instanceof Error ? error.message : "Unknown error",
+        });
+      }
+    },
+    [terminal, openMode],
+  );
 
   if (roots.length === 0) {
     return (
@@ -89,7 +114,7 @@ export default function Command() {
         {roots.map((root) => (
           <List.Item
             key={`root-${root}`}
-            title={root.replace(/^\/Users\/[^/]+/, "~")}
+            title={tildePath(root)}
             icon={Icon.HardDrive}
             actions={
               <ActionPanel>
@@ -104,7 +129,7 @@ export default function Command() {
           <List.Item
             key={folder.fullPath}
             title={folder.name}
-            subtitle={folder.rootPath}
+            subtitle={tildePath(folder.rootPath)}
             icon={Icon.Folder}
             actions={
               <ActionPanel>
