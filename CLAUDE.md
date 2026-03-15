@@ -1,4 +1,4 @@
-# Raycast Extension, name to be determined
+# TermHop — Raycast Extension
 
 I want very-quick access to directories I regularly need to interact with in the
 terminal. The current workflow of "Open terminal, `cd /some/path/I/always/go/to`

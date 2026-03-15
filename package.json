@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "quick-folder-opener",
-  "title": "Quick Folder Opener",
-  "description": "Quickly open frequently-used directories in Ghostty",
+  "name": "termhop",
+  "title": "TermHop",
+  "description": "Hop to frequently-used directories in your terminal",
   "icon": "extension-icon.png",
   "author": "rspeicher",
   "categories": ["Productivity"],
@@ -11,8 +11,8 @@
   "commands": [
     {
       "name": "open-folder",
-      "title": "Open Folder",
-      "description": "Browse and open a project folder in your terminal",
+      "title": "Hop",
+      "description": "Hop to a project folder in your terminal",
       "mode": "view"
     }
   ],
